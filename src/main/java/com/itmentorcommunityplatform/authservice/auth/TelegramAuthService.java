@@ -46,12 +46,13 @@ public class TelegramAuthService {
             Long telegramUserId = telegramInitData.telegramUserId();
             String firstName = telegramInitData.firstName();
             String lastName = telegramInitData.lastName();
+            String photoUrl = telegramInitData.photoUrl();
             log.info("InitData validated successfully for telegramUserId={}", telegramUserId);
 
             Optional<UserRolesDto> existingUser = userRepository.findUserRolesByTelegramUserId(telegramUserId);
             boolean isNewUser = existingUser.isEmpty();
             UserRolesDto userRolesDto = existingUser
-                    .orElseGet(() -> createNewUserWithRole(telegramUserId, telegramUsername, firstName, lastName));
+                    .orElseGet(() -> createNewUserWithRole(telegramUserId, telegramUsername, firstName, lastName, photoUrl));
 
             log.info("User Roles = {}", userRolesDto.roles());
 
@@ -61,7 +62,7 @@ public class TelegramAuthService {
             UserResponseDto userResponseDto = userMapper.toResponseDto(userRolesDto);
 
             if (!isNewUser) {
-                sendAuthenticationMessageToKafka(telegramUserId, telegramUsername, firstName, lastName, userRolesDto.roles());
+                sendAuthenticationMessageToKafka(telegramUserId, telegramUsername, firstName, lastName, photoUrl, userRolesDto.roles());
             }
             log.info("User successfully authenticated via Telegram");
 
@@ -77,10 +78,11 @@ public class TelegramAuthService {
         }
     }
 
-    private UserRolesDto createNewUserWithRole(Long telegramUserId, String telegramUsername, String firstName, String lastName) {
+    private UserRolesDto createNewUserWithRole(Long telegramUserId, String telegramUsername,
+                                               String firstName, String lastName, String photoUrl) {
         User saved = userRepository.save(new User(telegramUserId));
         log.info("New user created with id={}", saved.getId());
-        kafkaEventProducer.sendUserCreated(new UserCreatedEvent(telegramUserId, telegramUsername, firstName, lastName));
+        kafkaEventProducer.sendUserCreated(new UserCreatedEvent(telegramUserId, telegramUsername, firstName, lastName, photoUrl));
         log.info("Successfully sent creation message to kafka, for telegramUserId: {}", telegramUserId);
 
         List<String> roles = setRoles(saved, telegramUserId);
@@ -88,9 +90,9 @@ public class TelegramAuthService {
     }
 
     private void sendAuthenticationMessageToKafka(Long telegramUserId, String telegramUsername,
-                                                  String firstName, String lastName, List<String> roles) {
+                                                  String firstName, String lastName, String photoUrl, List<String> roles) {
         kafkaEventProducer.sendUserAuthenticated(
-                new UserAuthenticatedEvent(telegramUserId, telegramUsername, firstName, lastName, roles));
+                new UserAuthenticatedEvent(telegramUserId, telegramUsername, firstName, lastName, photoUrl, roles));
         log.info("Successfully sent authentication message to kafka, for telegramUserId: {}", telegramUserId);
     }
 

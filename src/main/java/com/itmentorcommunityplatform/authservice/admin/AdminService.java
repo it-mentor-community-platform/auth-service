@@ -59,7 +59,7 @@ public class AdminService {
     private void publishUserRolesChangedEvent(Long telegramUserId, List<Role> targetRoles) {
         List<String> rolesToPublish = targetRoles.stream().map(Role::name).distinct().toList();
         kafkaEventProducer.sendUserAuthenticated(
-                new UserAuthenticatedEvent(telegramUserId, null, null, null, rolesToPublish));
+                new UserAuthenticatedEvent(telegramUserId, null, null, null, null, rolesToPublish));
         log.info("Successfully sent change roles message to kafka, for telegramUserId: {}, roles: {}", telegramUserId, targetRoles);
     }
 

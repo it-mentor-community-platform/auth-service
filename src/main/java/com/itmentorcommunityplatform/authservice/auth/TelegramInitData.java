@@ -4,6 +4,7 @@ public record TelegramInitData(
         Long telegramUserId,
         String telegramUsername,
         String firstName,
-        String lastName
+        String lastName,
+        String photoUrl
 ) {
 }

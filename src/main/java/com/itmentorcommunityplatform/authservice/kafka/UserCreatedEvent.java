@@ -11,5 +11,7 @@ public record UserCreatedEvent (
         @JsonProperty("first_name")
         String firstName,
         @JsonProperty("last_name")
-        String lastName
+        String lastName,
+        @JsonProperty("photo_url")
+        String photoUrl
 ) {}

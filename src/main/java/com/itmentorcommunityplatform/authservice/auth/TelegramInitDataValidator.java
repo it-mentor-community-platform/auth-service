@@ -130,8 +130,9 @@ public class TelegramInitDataValidator {
             String username = userData.path("username").asText(null);
             String firstName = userData.path("first_name").asText(null);
             String lastName = userData.path("last_name").asText(null);
+            String photoUrl = userData.path("photo_url").asText(null);
 
-            return new TelegramInitData(id, username, firstName, lastName);
+            return new TelegramInitData(id, username, firstName, lastName, photoUrl);
         } catch (Exception e) {
             throw new InvalidInitDataException("Invalid user JSON");
         }

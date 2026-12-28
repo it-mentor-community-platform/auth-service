@@ -66,7 +66,7 @@ public class InternalUserService {
         log.info("User_id and Roles_id were insert to Users_Roles table successfully.");
 
         if (created) {
-            kafkaEventProducer.sendUserCreated(new UserCreatedEvent(telegramId, null, null, null));
+            kafkaEventProducer.sendUserCreated(new UserCreatedEvent(telegramId, null, null, null, null));
             log.info("A message about creating the new user was sent to kafka.");
         }
 

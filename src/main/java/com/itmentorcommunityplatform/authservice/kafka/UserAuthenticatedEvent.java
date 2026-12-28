@@ -14,6 +14,8 @@ public record UserAuthenticatedEvent(
         String firstName,
         @JsonProperty("last_name")
         String lastName,
+        @JsonProperty("photo_url")
+        String photoUrl,
         @JsonProperty("roles")
         List<String> roles
 ) {}
